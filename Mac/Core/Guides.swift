@@ -114,6 +114,16 @@ struct Guide: Identifiable, Hashable {
             "Connect it to this Mac and open Charging Lab. It shows whether power is arriving and why iOS may be holding charging back.",
             "If wireless charging works but the cable does not, the port or its flex cable needs a technician.",
         ], notes: ["\u{201C}Charging on hold\u{201D} at 80% is usually Optimised Battery Charging or heat, not a fault."], source: "Apple Support, on an iPhone that will not charge", opens: .charging),
+        Guide(id: "calls", title: "People cannot hear you on calls", summary: "Find out whether it is the case, dirt, Bluetooth, the signal or a microphone.", icon: "mic.slash", level: .everyone, minutes: 5, steps: [
+            "Take off the case and any screen protector or film. They can cover a microphone.",
+            "Look at the openings along the bottom edge and around the earpiece with a light. Brush loose dirt away with a clean, dry, soft brush. Do not push anything into an opening, and do not use liquid or compressed air.",
+            "Turn Bluetooth off in Settings and call again. The call may have been using the microphone in headphones, a car or a watch.",
+            "Open Voice Memos and record yourself speaking near the bottom of the iPhone. If it plays back clearly, that microphone works.",
+            "Call again somewhere with good signal, or with Wi-Fi Calling. If the recording was clear but calls are not, the network or the other person's phone is more likely than your microphone.",
+            "Is it only on speakerphone? Record a video while speaking at the top of the iPhone, then another with the other camera. Play both back to check those microphones.",
+            "Is it only in one app? Open Settings, Privacy & Security, Microphone and make sure the app is turned on.",
+            "If the recordings are muffled or silent too, a microphone or its cable needs a technician.",
+        ], source: "Apple Support, on iPhone microphones that are not working", opens: .audio),
         Guide(id: "restarts", title: "It restarts by itself", summary: "Tell a software fault from a failing part.", icon: "arrow.clockwise.circle", level: .everyone, minutes: 5, steps: [
             "Connect it and open Restart Reports. Each report says which part or service stopped answering.",
             "The same sensor named again and again points to one part, often a cable or a cheap replacement. Different causes each time point to software.",

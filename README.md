@@ -46,7 +46,7 @@ A free, open control centre for your iPhone on the Mac. Connect a phone and ever
 |---|---|
 | Models | 47 iPhones, from the 6 to the 18 Pro Max and the Duo, in every colour, with Apple's specifications and hardware details. Compare up to four |
 | Teardown | A 3D drawing of each model that you can open and turn. Your phone's parts are marked by its test results |
-| Guides | 19 step-by-step guides, from the first connection to a wet phone or preparing one for sale |
+| Guides | 20 step-by-step guides, from the first connection to a wet phone or preparing one for sale |
 | Toolbox | Convert HEIC photos to JPEG without their location, and make ringtones |
 | Reports | PDF, JSON and CSV without personal identifiers |
 | `flynn` | The same checks in Terminal, with JSON for your own tools |

@@ -298,7 +298,7 @@ struct FullCheckup: View {
             case "Order match": return "Connected phone reports: \(s.modelName ?? "unknown model"), \(s.storage?["TotalDiskCapacity"]?.double.map { String(format: "%.0f GB", $0 / 1e9) } ?? "unknown storage"), part number starting \(s.info?["ModelNumber"]?.string?.prefix(1) ?? "?")"
             case "Setup": return "Connected phone reports: \(s.info?["ActivationState"]?.string ?? "unknown activation"), supervised: \(s.management?["supervised"]?.bool.map { $0 ? "yes" : "no" } ?? "unknown")"
             case "Battery condition": return "Connected phone reports: \(s.cycles.map { "\($0) cycles" } ?? "no cycle count"), \(s.healthEstimate.map { String(format: "about %.0f%% estimated health", $0) } ?? "no capacity")"
-            case "USB-C power": return s.external == true ? "Connected phone reports: \(s.milliamps.map { String(format: "%+.0f mA into the battery", $0) } ?? "charger present")" : "Connected phone reports: no charger"
+            case "USB-C power", "Lightning power": return s.external == true ? "Connected phone reports: \(s.milliamps.map { String(format: "%+.0f mA into the battery", $0) } ?? "charger present")" : "Connected phone reports: no charger"
             case "USB data": return "This Mac sees the phone over \(app.device.transport ?? "nothing")"
             default: return nil }
         }).scrollContentBackground(.hidden)

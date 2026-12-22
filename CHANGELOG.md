@@ -2,6 +2,9 @@
 
 ## Not released yet
 
+- The full checklist covers all 47 iPhones, on the Mac and the iPhone, and asks only about parts each model has. It used to offer three. Saved checklists still open.
+- A new guide: people cannot hear you on calls.
+- `flynn battery` and `flynn info` can print JSON with `--json`. Other commands now refuse it instead of ignoring it. Thanks to @AeroCrafter.
 - The SHSH Blobs page says that blobs hold the AP ticket only, without the Cryptex1 ticket that iOS 16 and later also need.
 
 ## 0.5.2

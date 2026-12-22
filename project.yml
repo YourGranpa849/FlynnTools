@@ -29,6 +29,9 @@ targets:
     type: application
     sources:
       - path: Phone
+      - path: Mac/Core/Catalog.swift
+      - path: Mac/Core/Models.swift
+      - path: Mac/Core/Specs.swift
       - path: Shared/Checkup.swift
       - path: Shared/CheckupView.swift
     settings:

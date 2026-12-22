@@ -1,13 +1,20 @@
 import Foundation
 
-enum FTModel: String, CaseIterable, Codable {
-    case fifteen = "iPhone 15", seventeen = "iPhone 17", eighteen = "iPhone 18 Pro"
-    var lenses: [String] { ["Front","0.5× Ultra Wide","1× Main"] + (self == .eighteen ? ["Rear telephoto"] : []) }
+/// Saved as the model's name, so checklists from earlier versions still open.
+struct FTModel: RawRepresentable, CaseIterable, Codable, Hashable {
+    let spec: PhoneSpec
+    var rawValue: String { spec.name }
+    init(_ spec: PhoneSpec) { self.spec = spec }
+    init?(rawValue: String) { guard let s = PhoneSpec.named(rawValue) else { return nil }; spec = s }
+    static let allCases = PhoneSpec.all.map { FTModel($0) }
+    private func rear(_ lens: String) -> Bool { spec.rear.contains { $0.contains(lens) } }
+    var lenses: [String] { ["Front"] + (rear("Ultra Wide") ? ["0.5× Ultra Wide"] : []) + ["1× Main"] + (rear("Telephoto") ? ["Rear telephoto"] : []) }
+    var aperture: Bool { rear("variable aperture") }
 }
 struct FTStep: Identifiable {
     let group, title, instruction: String
     var optional: Bool {
-        ["Wireless charging","USB data","Face ID","Receiver","Proximity","Mobile data","NFC","Bluetooth"].contains(title)
+        ["Wireless charging","USB data","Headphone jack","Face ID","Touch ID","Receiver","Proximity","Mobile data","NFC","Bluetooth"].contains(title)
     }
     var immediate:Bool { ["Order match","Setup","Swelling or separation"].contains(title) }
     var id: String { group + "/" + title }
@@ -30,31 +37,42 @@ struct FTInspection:Codable,Identifiable {
     var created = Date()
     var log = [String:[FTRecord]]()
     var steps:[FTStep] {
+        let spec = model.spec
         var list:[FTStep] = []
         func add(_ group:String,_ title:String,_ detail:String) { list.append(FTStep(group,title,detail)) }
         add("Arrival","Order match","Compare the box, receipt, colour and storage with Settings → General → About. Confirm the selected model before continuing.")
         add("Arrival","Swelling or separation","Check for bulging, lifting glass or separation. If present, stop using and charging the phone. Report Issue and contact the seller.")
-        add("Arrival","Enclosure","Under angled light inspect the frame, back glass, camera surrounds and seams. Stop if glass is lifting or there is visible swelling.")
+        add("Arrival","Enclosure","Under angled light inspect the frame, back, camera surrounds and seams. Stop if glass is lifting or there is visible swelling.")
         add("Arrival","Display glass","Check the unlit screen under angled light for scratches, cracks and separation.")
         add("Arrival","Setup","Check that setup completes without asking for someone else’s Apple Account or unexpected organisation management.")
         add("Arrival","Parts and service","In Settings → General → About, check for unexpected parts or unfinished repairs. Absence of a history section alone cannot verify originality.")
-        add("Arrival","Battery condition","Open Settings → Battery → Battery Health. Record maximum capacity, cycles and first use. Flag service warnings or a history inconsistent with the sale.")
+        add("Arrival","Battery condition","Open Settings → Battery → Battery Health. Record maximum capacity, and cycles and first use if shown. Flag service warnings or a history inconsistent with the sale.")
         for button in ["up","down"] {
             add("Controls","Volume "+button,"With audio playing quietly at mid-level, press volume "+button+" once. Check that the indicator moves one step in that direction.")
         }
-        add("Controls","Side button","Press once to sleep, then again to wake. Unlock and return here.")
-        if model == .fifteen {
+        add("Controls","Side button","Press once to sleep, then again to wake. Unlock and return here."+(spec.name == "iPhone SE (1st gen)" ? " On this model it is on the top edge." : ""))
+        if spec.buttons.contains("Ring/Silent switch") {
             add("Controls","Ring/Silent switch","Move the switch both ways. Check the on-screen status and return it to your preferred position.")
-        } else {
+        }
+        if spec.buttons.contains("Action button") {
             add("Controls","Action button","Check its assigned action in Settings. With a harmless action such as Torch assigned, press and hold. Verify it runs, then restore your preference.")
+        }
+        if spec.buttons.contains("Camera Control") {
             add("Controls","Camera Control","Check Settings for the assigned app and click count. Click Camera Control as configured, take a photo and try a light press. Slide only if your model and settings offer it.")
         }
+        if spec.buttons.contains("Home button") {
+            add("Controls","Home button","Open an app, then press the Home button once. Check that it returns to the Home Screen every time. Repeat a few times.")
+        }
+        if spec.folds {
+            add("Controls","Hinge","Open and close the phone slowly. Check for grinding, looseness or uneven resistance, and that the picture moves to the other screen.")
+        }
         add("Controls","Haptics","Preview a vibration pattern in Sounds & Haptics. Feel for a consistent response without buzzing.")
-        for (title,detail) in [
-            ("USB-C power","Connect a known working cable and charger. Check for a stable charging indication below the charge limit. Unplug and repeat with the connector reversed."),
-            ("USB data","Use a data-capable cable to your own Mac. Verify Finder sees the phone and stays connected."),
-            ("Wireless charging","Use a compatible charging pad with USB disconnected. Check the indicator, then remove the phone."),
-            ("Charge trend","Below the configured limit, note the percentage, charge for ten minutes with screen off and compare. Retry with another cable if unchanged.") ] {add("Power",title,detail)}
+        add("Power",spec.port+" power","Connect a known working cable and charger. Check for a stable charging indication below the charge limit. Unplug and repeat with the connector reversed.")
+        add("Power","USB data","Use a data-capable cable to your own Mac. Verify Finder sees the phone and stays connected.")
+        if spec.wireless != nil {
+            add("Power","Wireless charging","Use a compatible charging pad with the cable disconnected. Check the indicator, then remove the phone.")
+        }
+        add("Power","Charge trend","Below the configured limit, note the percentage, charge for ten minutes with screen off and compare. Retry with another cable if unchanged.")
         for (title,detail) in [
             ("Pixels","Inspect black, white, red, green and blue full-screen fields. Note any persistent bright or dark points."),
             ("Uniformity","Inspect grey and white fields at two comfortable brightness levels. Look for persistent patches, lines or tint."),
@@ -62,21 +80,27 @@ struct FTInspection:Codable,Identifiable {
             ("Multi-touch","Pinch, rotate and pan a photo with two fingers. Check all corners."),
             ("Brightness","With auto-brightness enabled, move between a shaded and brighter room. Allow time for adjustment."),
             ("Rotation","Disable orientation lock and rotate a photo both ways. Check it follows the handset.") ] {add("Screen",title,detail)}
+        if spec.folds { add("Screen","Outer screen","Close the phone and repeat the pixel, uniformity, touch and brightness checks on the outer screen.") }
         for lens in model.lenses {
             add("Imaging",lens+" photo","Select "+lens+" in bright light. Photograph printed text and inspect centre and corners at full size. Repeat with a clean lens.")
             add("Imaging",lens+" video","Record ten seconds with "+lens+" while slowly panning. Play it back and check for freezes, jumps, audio dropouts and fixed spots.")
         }
-        if model == .eighteen {
+        if model.aperture {
             add("Imaging","Main aperture","In Camera, use the Main camera’s manual aperture control. Keep focus fixed on a nearby subject with a distant background. Compare photos at the widest and narrowest settings, inspect background detail and the recorded f-numbers, then restore Auto. Auto exposure can compensate for brightness.")
         }
         add("Imaging","Torch","Toggle the torch in Control Centre while pointed away from eyes. Adjust intensity and turn off.")
-        add("Imaging","Face ID","If enrolled, lock and unlock looking at the phone. Verify Face ID succeeds without entering a passcode. Skip if not enrolled.")
-        add("Imaging","Portrait depth","Try a front Portrait photo in good light. Inspect subject edges against the background. Retry with a plain background.")
+        if spec.touchID {
+            add("Imaging","Touch ID","If enrolled, lock the phone and unlock it with your finger on the \(spec.fingerprintButton). Verify it succeeds without entering a passcode. Skip if not enrolled.")
+        } else {
+            add("Imaging","Face ID","If enrolled, lock and unlock looking at the phone. Verify Face ID succeeds without entering a passcode. Skip if not enrolled.")
+            add("Imaging","Portrait depth","Try a front Portrait photo in good light. Inspect subject edges against the background. Retry with a plain background.")
+        }
         for (title,detail) in [
             ("Microphone","Record a sentence in Voice Memos. Listen through known working headphones for clipping or muffling."),
-            ("Speakers","Play familiar stereo audio at moderate volume without Bluetooth. Check the lower speaker and top receiver for rattling."),
+            ("Speakers","Play familiar audio at moderate volume without Bluetooth. Listen for rattling, crackling or distortion. On most models sound comes from both the bottom edge and the earpiece."),
             ("Receiver","On a normal call to a willing contact, listen with speakerphone off and check that you are heard clearly."),
             ("Proximity","During the call, raise the phone to your ear and move it away. Check the screen turns off and returns.") ] {add("Sound",title,detail)}
+        if spec.jack { add("Sound","Headphone jack","Plug in working wired headphones and play audio. Check both sides and turn the plug gently. Crackling or dropouts can mean a dirty or worn jack.") }
         for (title,detail) in [
             ("Wi-Fi","Connect to a known network and load a fresh page with mobile data off. Restore your settings."),
             ("Bluetooth","Pair your own headphones, play audio and reconnect. Verify both channels."),
@@ -84,8 +108,9 @@ struct FTInspection:Codable,Identifiable {
             ("Location","Outdoors, check Maps against a known landmark and inspect the accuracy circle."),
             ("Compass","Away from magnets, compare Compass with a known direction and turn 90 degrees."),
             ("Motion","Use Measure → Level against a known level reference and reverse the handset. Repeat without a case."),
-            ("NFC","Read a known compatible non-payment NFC tag. Skip if no reference tag is available."),
             ("Stability","Review the session for unexpected restarts, touch freezes or temperature warnings. Record what was running.") ] {add("Connections",title,detail)}
+        // Models with a headphone jack use NFC for Apple Pay only and cannot read tags.
+        if !spec.jack { list.insert(FTStep("Connections","NFC","Read a known compatible non-payment NFC tag. Skip if no reference tag is available."),at:list.count-1) }
         return list
     }
     mutating func mark(_ step:FTStep,_ result:FTObservation,_ note:String, evidence:String? = nil) {
